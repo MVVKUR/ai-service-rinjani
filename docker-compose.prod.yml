@@ -16,7 +16,7 @@ services:
       - SERVER_PORT=8000
       # Point to external Ollama (host.docker.internal for local tunnel)
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - OLLAMA_MODEL=llama3:70b
+      - OLLAMA_MODEL=llama3
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - CORS_ORIGINS=*

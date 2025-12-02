@@ -746,7 +746,7 @@ components:
                 type: string
         model:
           type: string
-          default: llama3:70b
+          default: llama3
 
     DataInput:
       type: object

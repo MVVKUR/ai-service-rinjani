@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # Ollama
     ollama_host: str = "http://localhost:11434"
-    ollama_model: str = "llama3:70b"
+    ollama_model: str = "llama3"
 
     # Redis
     redis_host: str = "localhost"

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     # Ollama
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "llama3:70b"
+    ollama_model: str = "llama3"
     ollama_timeout: int = 120  # seconds 
 
     # Redis
