@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # AI Analysis API
+  api:
+    build: .
+    container_name: ai-analysis-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=AI Analysis Service
+      - APP_VERSION=2.0.0
+      - DEBUG=False
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8000
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=llama3
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:8080
+    depends_on:
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - ai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Redis for job queue and caching
+  redis:
+    image: redis:7-alpine
+    container_name: ai-analysis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - ai-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Ollama for AI inference (with GPU support)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-analysis-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - ai-network
+    # Uncomment below for GPU support (NVIDIA)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  redis-data:
+  ollama-data:
+
+networks:
+  ai-network:
+    driver: bridge
